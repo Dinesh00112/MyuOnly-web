@@ -812,7 +812,7 @@ function listen() {
   } catch (error) { console.warn('No beat', error); ear = null; }
 }
 function followBeat(time) {
-  const felt = canBuzz && saved('haptics', true) && saved('hapticsMusic', true);
+  const felt = canBuzz && saved('haptics', true) && saved('hapticsMusic', true) && $('now').classList.contains('open'); // only with the full player on screen
   const playing = ear && !audio.paused && !document.hidden && ($('beatOn').checked || felt) && !calm.matches;
   if (time - lastLook > 30) { // about 30 times a second is enough
     const fade = .86 ** (Math.min(time - lastLook, 500) / 32); lastLook = time; let hit = 0; // the same fade on slow and fast screens
