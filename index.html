@@ -887,7 +887,12 @@ function toggle() {
   wantPlay = !wantPlay; wantPlay ? audio.play().catch(() => {}) : audio.pause(); button();
 }
 
-const playNow = song => playAll([song]);
+// A song from the film shown in the search brings the rest of its album: onwards from it, then the ones before it.
+let shownAlbum = null;
+function playNow(song) {
+  const film = shownAlbum && $('albumSongs').offsetParent ? shownAlbum.songs : [], at = film.findIndex(one => one.id === song.id);
+  if (at < 0) playAll([song]); else playAll([...film.slice(at), ...film.slice(0, at)], 0);
+}
 // Plays these songs from one of them on. What was coming next is replaced, except songs the person queued.
 function playAll(songs, from = -1) {
   if (!songs.length) return;
@@ -1227,7 +1232,7 @@ function addSongs(list, songs, seen) {
   return fresh.length;
 }
 function showAlbum(album) {
-  $('album').hidden = !album; $('albumSongs').replaceChildren(); if (!album) return;
+  shownAlbum = album; $('album').hidden = !album; $('albumSongs').replaceChildren(); if (!album) return;
   cover($('albumArt'), { ...album.songs[0], art: album.art }, 300);
   $('albumName').textContent = album.name; $('albumSize').textContent = [album.about, album.songs.length ? `${album.songs.length} songs` : 'Loading songs…'].filter(Boolean).join(' · '); $('albumPlay').disabled = !album.songs.length;
   addSongs($('albumSongs'), album.songs, new Set());
