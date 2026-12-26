@@ -1,13 +1,30 @@
-# Music Player (web)
+# Music Player for the web
 
-A small music player that runs on your own computer and plays the audio of YouTube songs in your browser.
+A small music player that runs on your own computer and plays in your browser. It plays sound only, with no video.
 
-**Before you use it:** it gets audio from YouTube without ads, which is against YouTube's Terms of Service. It can stop
-working at any time. It is for personal use, and the music belongs to its owners.
+> **Please read first.** The app gets audio from YouTube without ads. That is against YouTube's Terms of Service, so it
+> can stop working at any time. It is meant for personal use. All music belongs to its owners.
 
-## Run it
+## Features
 
-You need Python 3.10 or newer.
+- **Search** songs and films. A film opens as an album and plays through in order before similar songs follow.
+- **Library:** playlists, liked songs, history, a queue you can reorder, offline downloads.
+- **Player:** lyrics, touch gestures, sleep timer, shuffle and repeat, automatic sound quality.
+- **Looks:** light and dark themes, six colours or your own, matching logo, beat lights.
+
+## Requirements
+
+Python 3.10 or newer and a current browser.
+
+## Quick start
+
+On Linux:
+
+```bash
+./start.sh
+```
+
+Or set it up by hand:
 
 ```bash
 python3 -m venv .venv
@@ -21,19 +38,33 @@ python3 -m venv .venv
 .venv/bin/python server.py
 ```
 
-Then open http://127.0.0.1:8770. Add `--lan` to let other devices on your home network use it. There is no password, so
-only do this on a network you trust, and never forward the port to the internet.
+Then open http://127.0.0.1:8770.
 
-GitHub Pages cannot run this: the page needs `server.py`.
+## Use it from other devices
 
-## What it does
+Start it with `--lan`, then open `http://<your computer's address>:8770` on the same home network.
 
-Search songs and films, playlists, liked songs, lyrics, gestures, a sleep timer, automatic sound quality, offline
-downloads, six colours, and light and dark themes.
+```bash
+.venv/bin/python server.py --lan
+```
 
-With `--lan`, phones can play 3 songs and are then asked to install the Android app. Put its file next to `server.py`
-as `MusicPlayer.apk`. This is a reminder, not a lock.
+- There is no password. Use this only on a network you trust.
+- Never forward the port to the internet.
+- Phones can play 3 songs and are then asked to install the Android app. Put its file beside `server.py` as
+  `MusicPlayer.apk`. This is a reminder, not a lock.
 
-## Licence
+GitHub Pages cannot host this, because the page needs `server.py`.
 
-GPL-3.0
+## Your data
+
+Playlists and settings stay in your browser. Downloads and caches stay beside `server.py`.
+
+## When songs stop playing
+
+```bash
+./start.sh --update
+```
+
+## Contributing and licence
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Licensed under [GPL-3.0](LICENSE).
