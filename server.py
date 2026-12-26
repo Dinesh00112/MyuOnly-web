@@ -1,8 +1,12 @@
 """Local audio-only YouTube player. Listens on this computer only (127.0.0.1).
-With --lan it also answers other devices on the same home network, never the internet."""
+With --lan it also answers other devices on the same home network, never the internet.
+With --share it also opens a second door on port 8771 for a tunnel. Everyone coming through it needs the access code."""
+import hashlib
+import hmac
 import ipaddress
 import json
 import re
+import secrets
 import socket
 import sys
 import threading
@@ -17,6 +21,8 @@ from urllib.parse import parse_qs, urlencode, urlsplit
 import yt_dlp
 
 HOST, PORT = "127.0.0.1", 8770
+SHARE_PORT = 8771  # only a tunnel program on this device should connect here
+CODE = Path(__file__).with_name(".access-code")  # delete this file to get a new code, which signs everyone out
 PAGE = Path(__file__).with_name("index.html")
 CACHE = Path(__file__).with_name(".songs-cache.json")
 CHUNK = 1024 * 1024
@@ -585,8 +591,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         # Refuse other host names, so a web page cannot reach this server through DNS tricks.
-        if self.headers.get("Host") not in HOSTS:
-            return self.reply(403, {"error": "Forbidden"})
+        if not self.allowed():
+            return
         url = urlsplit(self.path)
         query = parse_qs(url.query)
         try:
@@ -599,7 +605,7 @@ class Handler(BaseHTTPRequestHandler):
             if url.path == "/app.apk" and APP.is_file():
                 return self.send_app()
             if url.path == "/api/downloads":
-                return self.reply(200, kept_songs())
+                return self.reply(200, self.downloads())
             if url.path == "/api/search":
                 text = query.get("q", [""])[0].strip()[:200]
                 return self.reply(200, search(text, "album" in query) if text else {"albums": [], "songs": [], "more": None})
@@ -634,7 +640,20 @@ class Handler(BaseHTTPRequestHandler):
             self.close_connection = True  # the browser skipped or seeked
         except Exception as error:
             print(f"{url.path}: {explain(error)}", file=sys.stderr)
-            self.reply(502, {"error": explain(error)})
+            self.reply(502, {"error": self.tell(error)})
+
+    def allowed(self):
+        """Whether to go on with this request. When not, the reply is already sent."""
+        if self.headers.get("Host") in HOSTS:
+            return True
+        self.reply(403, {"error": "Forbidden"})
+        return False
+
+    def downloads(self):
+        return kept_songs()
+
+    def tell(self, error):
+        return explain(error)
 
     def phone(self, **more):
         return phone_record(self.client_address[0], self.headers.get("User-Agent", ""), **more)
@@ -735,6 +754,81 @@ class Handler(BaseHTTPRequestHandler):
 
 HOSTS = {f"{HOST}:{PORT}", f"localhost:{PORT}"}
 
+SIGN_IN = """<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<meta name="robots" content="noindex"><title>μOnly</title>
+<style>body{{font:18px system-ui;display:grid;place-items:center;min-height:90vh;margin:0;background:#111;color:#eee}}
+form{{display:grid;gap:14px;width:min(300px,85vw)}}input,button{{font:inherit;padding:12px;border-radius:10px;border:1px solid #555}}
+input{{background:#222;color:#eee}}button{{background:#eee;color:#111}}</style>
+<form method="post" action="/enter"><h1>μOnly</h1><label for="code">Access code</label>
+<input id="code" name="code" required autofocus autocapitalize="none" autocomplete="off"><button>Enter</button><p role="alert">{}</p></form></html>"""
+
+
+def access_code():
+    try:
+        code = CODE.read_text().strip()
+    except OSError:
+        code = ""
+    if len(code) < 10:
+        code = "-".join("".join(secrets.choice("abcdefghjkmnpqrstuvwxyz23456789") for _ in range(4)) for _ in range(3))
+        CODE.write_text(code)
+        CODE.chmod(0o600)
+    return code
+
+
+class SharedHandler(Handler):
+    """For visitors from the internet. They sign in with the access code, and cannot see or change this device's downloads."""
+    timeout = 60
+    code = ""
+
+    def sign(self, visitor):
+        return hmac.new(self.code.encode(), visitor.encode(), hashlib.sha256).hexdigest()
+
+    def visitor(self):
+        """A random name kept in the visitor's browser, or None before signing in."""
+        match = re.search(r"(?:^|;\s*)muonly=([0-9a-f]{32})\.([0-9a-f]{64})(?:;|$)", self.headers.get("Cookie", ""))
+        return match[1] if match and hmac.compare_digest(match[2], self.sign(match[1])) else None
+
+    def allowed(self):
+        if self.visitor():
+            return True
+        if urlsplit(self.path).path == "/":
+            self.reply(200, SIGN_IN.format("").encode(), "text/html; charset=utf-8")
+        else:
+            self.reply(401, {"error": "Open the page again and enter the access code."})
+        return False
+
+    def downloads(self):
+        return []
+
+    def tell(self, error):
+        return "This did not work. Try again, or try another song."
+
+    def phone(self, **more):
+        if not APP.is_file():
+            return None  # without the app's file here there is nothing to send a phone to
+        return phone_record("web-" + self.visitor(), self.headers.get("User-Agent", ""), **more)
+
+    def do_POST(self):
+        self.close_connection = True
+        if self.path != "/enter":
+            return self.reply(403, {"error": "Downloads are not available on the shared site."})
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            length = 0
+        if not 0 < length <= 500:
+            return self.reply(400, {"error": "Bad request"})
+        given = parse_qs(self.rfile.read(length).decode("utf-8", "replace")).get("code", [""])[0].strip().lower()
+        if not hmac.compare_digest(given.encode(), self.code.encode()):
+            time.sleep(1)
+            return self.reply(403, SIGN_IN.format("That code is not right.").encode(), "text/html; charset=utf-8")
+        visitor = secrets.token_hex(16)
+        self.send_response(303)
+        self.send_header("Location", "/")
+        self.send_header("Set-Cookie", f"muonly={visitor}.{self.sign(visitor)}; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
 
 class Server(ThreadingHTTPServer):
     daemon_threads = True
@@ -763,6 +857,10 @@ if __name__ == "__main__":
             threading.Thread(target=servers[1].serve_forever, daemon=True).start()
         else:
             print("No home network address was found, so only this computer can use it.")
+    if "--share" in sys.argv:
+        SharedHandler.code = access_code()
+        threading.Thread(target=Server((HOST, SHARE_PORT), SharedHandler).serve_forever, daemon=True).start()
+        print(f"For a tunnel: http://{HOST}:{SHARE_PORT}  The access code is in {CODE.name}", flush=True)
     try:
         servers[0].serve_forever()
     except KeyboardInterrupt:

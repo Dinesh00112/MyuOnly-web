@@ -2,6 +2,9 @@
 songs/
 .songs-cache.json
 .devices.json
+.access-code
+.tunnel-token
+.tunnel.log
 .server.log
 __pycache__/
 *.apk
