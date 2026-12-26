@@ -643,7 +643,7 @@ class Handler(BaseHTTPRequestHandler):
         data = APP.read_bytes()
         self.send_response(200)
         self.send_header("Content-Type", "application/vnd.android.package-archive")
-        self.send_header("Content-Disposition", 'attachment; filename="MusicPlayer.apk"')
+        self.send_header("Content-Disposition", 'attachment; filename="muOnly.apk"')
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)

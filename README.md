@@ -1,6 +1,6 @@
-# Music Player for the web
+# μOnly (myuonly) for the web
 
-A small music player that runs on your own computer and plays in your browser. It plays sound only, with no video.
+**μOnly** means music only, with no ads. A small music player that runs on your own computer and plays in your browser. It plays sound only, with no video.
 
 > **Please read first.** The app gets audio from YouTube without ads. That is against YouTube's Terms of Service, so it
 > can stop working at any time. It is meant for personal use. All music belongs to its owners.

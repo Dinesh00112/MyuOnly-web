@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Music Player</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'><defs><linearGradient id='g' x2='1' y2='1'><stop stop-color='%2314A08F'/><stop offset='1' stop-color='%23075A52'/></linearGradient></defs><rect width='108' height='108' fill='url(%23g)'/><path fill='%23fff' d='M33,37.5a4.5,4.5 0,0 1,9 0v33a4.5,4.5 0,0 1,-9 0zM45,43a4.5,4.5 0,0 1,9 0v22a4.5,4.5 0,0 1,-9 0zM57,48.5a4.5,4.5 0,0 1,9 0v11a4.5,4.5 0,0 1,-9 0zM69,53a4.5,4.5 0,0 1,9 0v2a4.5,4.5 0,0 1,-9 0z'/></svg>">
+<title>μOnly</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'><defs><linearGradient id='g' x2='1' y2='1'><stop stop-color='%2314A08F'/><stop offset='1' stop-color='%23075A52'/></linearGradient></defs><rect width='108' height='108' fill='url(%23g)'/><path fill='none' stroke='%23fff' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round' d='M45,30V62M45,45C45,52 48,55 53,55C58,55 61,51 61,45M61,30V49C61,53.5 63,55.5 67,54'/><path fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' d='M39,67a4,4 0,1 1,0 8a4,4 0,1 1,0 -8zM47,75V67M47,70C47,66 55,66 55,70V75M60,63V75M65,67L69,75M73,67L67,80'/></svg>">
 <script>
 const systemDark = matchMedia('(prefers-color-scheme:dark)');
 function applyTheme() { document.documentElement.dataset.theme = localStorage.getItem('theme') || (systemDark.matches ? 'dark' : 'light'); }
@@ -199,12 +199,11 @@ li.moving .drag { cursor:grabbing; }
 #splash { position:fixed; inset:0; z-index:20; display:grid; place-content:center; justify-items:center; color:#fff; background:linear-gradient(135deg,#14a08f,#075a52); font-size:1.7rem; font-weight:700; letter-spacing:.04em; transition:opacity .35s .1s, visibility 0s .45s; }
 [data-theme=dark] #splash { background:linear-gradient(135deg,#17403b,#11181b); }
 #splash svg { width:260px; height:260px; margin-bottom:-56px; transition:transform .45s cubic-bezier(.3,0,.8,.15); }
-#splash rect { animation:dance .55s ease-in-out infinite alternate; }
-#splash rect:nth-child(1) { --y:46px; --h:16px; animation-duration:0.55s; } #splash rect:nth-child(2) { --y:32px; --h:44px; animation-duration:0.42s; } #splash rect:nth-child(3) { --y:35px; --h:38px; animation-duration:0.48s; } #splash rect:nth-child(4) { --y:39px; --h:30px; animation-duration:0.36s; }
+#splash path { transform-origin:54px 54px; animation:pulse .6s ease-in-out infinite alternate; }
 #splash span { animation:rise .6s .15s cubic-bezier(.05,.7,.1,1) backwards; }
 #splash.done { opacity:0; visibility:hidden; }
 #splash.done svg { transform:scale(5); }
-@keyframes dance { to { y:var(--y); height:var(--h); } }
+@keyframes pulse { to { transform:scale(1.08); } }
 #toast { z-index:9; position:fixed; bottom:120px; left:50%; transform:translateX(-50%); background:var(--text); color:var(--bg); padding:10px 18px; border-radius:20px; }
 img { object-fit:cover; background:var(--line); flex:none; aspect-ratio:1; }
 .song img { width:52px; border-radius:8px; }
@@ -250,14 +249,14 @@ svg { width:22px; height:22px; fill:currentColor; display:block; }
 </head>
 <body>
 <div id="ambient"></div>
-<div id="splash" aria-hidden="true"><svg viewBox="0 0 108 108" fill="#fff"><rect x="33" y="33" width="9" height="42" rx="4.5"/><rect x="45" y="38.5" width="9" height="31" rx="4.5"/><rect x="57" y="44" width="9" height="20" rx="4.5"/><rect x="69" y="48.5" width="9" height="11" rx="4.5"/></svg><span>Music Player</span></div>
+<div id="splash" aria-hidden="true"><svg viewBox="0 0 108 108"><path fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" d="M45,30V62M45,45C45,52 48,55 53,55C58,55 61,51 61,45M61,30V49C61,53.5 63,55.5 67,54"/><path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M39,67a4,4 0,1 1,0 8a4,4 0,1 1,0 -8zM47,75V67M47,70C47,66 55,66 55,70V75M60,63V75M65,67L69,75M73,67L67,80"/></svg><span>μOnly</span></div>
 <div id="getApp" role="dialog" aria-labelledby="getAppTitle" hidden><div class="box">
-  <strong id="getAppTitle">Install the Music Player app</strong><p id="getAppWords" class="note"></p>
+  <strong id="getAppTitle">Install the μOnly app</strong><p id="getAppWords" class="note"></p>
   <div class="acts"><a id="getAppLink" href="/app.apk" download>Install the app</a><button id="getAppLater">Not now</button></div>
   <p id="coffee" class="note" hidden>Optional: <a id="coffeeLink" target="_blank" rel="noopener noreferrer">buy me a coffee</a> before you download. The app is free either way.</p>
 </div></div>
 <header>
-  <button id="home"><img id="logo" alt="">Music Player</button>
+  <button id="home"><img id="logo" alt="">μOnly</button>
   <form id="form" role="search">
     <input id="q" placeholder="Songs, artists or films" aria-label="Search songs" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="ideas" aria-autocomplete="list">
     <ul id="ideas" role="listbox" aria-label="Suggestions" hidden></ul>
@@ -1172,7 +1171,7 @@ $('saveBackup').onclick = () => {
 $('restoreBackup').onclick = () => $('backupFile').click();
 $('backupFile').onchange = async () => {
   const file = $('backupFile').files[0]; $('backupFile').value = ''; if (!file) return;
-  try { restore(JSON.parse(await file.text())); say('Backup restored'); } catch { say('This file is not a Music Player backup'); }
+  try { restore(JSON.parse(await file.text())); say('Backup restored'); } catch { say('This file is not a μOnly backup'); }
 };
 // Adds what is in the file to what is here, so nothing here is lost
 function restore(data) {
