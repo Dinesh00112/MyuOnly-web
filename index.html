@@ -76,6 +76,8 @@ button:active { transform:scale(.97); }
 #backdrop { position:absolute; inset:-100px; background-size:cover; background-position:center; filter:blur(60px) saturate(1.3) opacity(.4); transition:background-image .8s; }
 #now > :not(#backdrop, #glow) { position:relative; }
 #glow { position:absolute; inset:-100px; background-size:cover; background-position:center; filter:blur(60px) brightness(1.7) saturate(1.7); -webkit-mask-image:radial-gradient(closest-side,#000 20%,transparent); mask-image:radial-gradient(closest-side,#000 20%,transparent); opacity:0; will-change:opacity; pointer-events:none; }
+:root:not(.art-light) #glow { background:radial-gradient(closest-side, var(--accent), color-mix(in srgb,var(--accent) 40%,transparent) 60%, transparent) !important; filter:blur(30px); }
+:root.art-light #miniGlow { background:var(--art, none) center/cover; filter:blur(28px) saturate(1.8) brightness(1.2); -webkit-mask-image:radial-gradient(60% 130% at var(--x,50%) 100%, #000, #0006 55%, #0002); mask-image:radial-gradient(60% 130% at var(--x,50%) 100%, #000, #0006 55%, #0002); }
 .bar { position:relative; flex:1; min-width:0; height:22px; display:flex; align-items:center; --at:0; }
 .bar::before { content:""; position:absolute; left:min(100%, calc(19px + (100% - 14px) * var(--at))); right:0; height:4px; border-radius:2px; background:var(--dim); opacity:.4; }
 #wave { position:absolute; left:0; width:calc(7px + (100% - 14px) * var(--at)); height:14px; background:linear-gradient(var(--accent),var(--accent)) center/100% 4px no-repeat; pointer-events:none; }
@@ -129,8 +131,8 @@ button:active { transform:scale(.97); }
 footer > :not(#miniGlow) { position:relative; }
 #miniGlow { position:absolute; inset:0; pointer-events:none; opacity:0; background:radial-gradient(60% 130% at var(--x,50%) 100%, color-mix(in srgb,var(--accent) 75%,transparent), color-mix(in srgb,var(--accent) 30%,transparent) 45%, color-mix(in srgb,var(--accent) 10%,transparent)); }
 #more { border-radius:50%; }
-#now { touch-action:none; user-select:none; } #now:not(.open) { filter:blur(24px); } #now.open { filter:none; }
-#now { transition:transform .45s cubic-bezier(.05,.7,.1,1), filter .35s, visibility 0s .45s; } #now.open { transition:transform .45s cubic-bezier(.05,.7,.1,1), filter .45s; }
+#now { touch-action:none; user-select:none; }
+#now { transition:transform .45s cubic-bezier(.05,.7,.1,1), visibility 0s .45s; } #now.open { transition:transform .45s cubic-bezier(.05,.7,.1,1); }
 #now.dragging { transition:none; }
 #lyrics:not([hidden]) { animation:blurIn .4s cubic-bezier(.05,.7,.1,1); } @keyframes blurIn { from { opacity:0; filter:blur(18px); transform:translateY(48px); } }
 #now.cover-back #big { animation:coverBack .4s cubic-bezier(.05,.7,.1,1); } @keyframes coverBack { from { opacity:0; filter:blur(22px); translate:0 -32px; } }
@@ -270,6 +272,8 @@ svg { width:22px; height:22px; fill:currentColor; display:block; }
   <section><h3>Beat glow</h3>
   <label>Glow with the beat <input type="checkbox" role="switch" id="beatOn"></label>
   <div id="beatMore"><label>Glow brightness <select id="beatBright"><option value=".4">Soft</option><option value=".75">Normal</option><option value="1">Bright</option></select></label>
+  <label>Sensitivity <input type="range" id="beatFeel" min="0" max="100" step="10" title="Further right reacts to softer beats"></label>
+  <label>Light colour <select id="beatColour"><option value="art">Album art</option><option value="mine">My colour</option></select></label>
   <label>Glow in the full player <input type="checkbox" role="switch" id="beatFull"></label>
   <label>Shine in the player bar <input type="checkbox" role="switch" id="beatMini"></label></div>
   </section>
@@ -458,6 +462,7 @@ function showArt(song) {
     $('big').dataset.id = song?.id || ''; cover($('big'), song, 800);
     const backdrop = song ? `url("${picture(song, 200)}")` : 'none';
     $('backdrop').style.backgroundImage = $('glow').style.backgroundImage = $('ambient').style.backgroundImage = backdrop;
+    document.documentElement.style.setProperty('--art', backdrop);
   }
   if (!song) openNow(false);
   loadLyrics();
@@ -512,6 +517,36 @@ function setLyrics(on) {
   if (on) openNow(true);
   drawLyrics();
 }
+// Dragged down, the player folds into the bar below, its cover flying to the small one, while the page behind comes into focus.
+let nowPart = 0, nowBig = null;
+const nowTravel = () => document.querySelector('footer').getBoundingClientRect().top || innerHeight;
+function placeNow(part) {
+  const now = $('now'), big = $('big'), behind = [document.querySelector('header'), document.querySelector('main')];
+  if (part && !nowPart) { const a = big.getBoundingClientRect(), b = $('cover').getBoundingClientRect(); nowBig = a.width && b.width ? { a, b } : null; }
+  nowPart = part;
+  const edge = 8 * part;
+  now.style.clipPath = part ? `inset(${nowTravel() * part}px ${edge}px 0 ${edge}px round ${Math.min(16, 64 * part)}px)` : '';
+  for (const el of behind) el.style.filter = part && part < 1 ? `blur(${14 * (1 - part)}px)` : '';
+  for (const el of now.children) if (el !== big && el.id !== 'backdrop' && el.id !== 'glow') el.style.opacity = part ? Math.max(0, 1 - part * 2.2) : '';
+  now.style.opacity = part ? Math.min(1, (1 - part) / .25) : '';
+  big.style.transition = part ? 'none' : '';
+  big.style.transformOrigin = part ? '0 0' : '';
+  if (part && nowBig) {
+    const { a, b } = nowBig, size = 1 + (b.width / a.width - 1) * part;
+    big.style.translate = `${(b.left - a.left) * part}px ${(b.top - a.top) * part}px`;
+    big.style.scale = size;
+  } else big.style.translate = big.style.scale = '';
+}
+function glideNow(from, to, done) {
+  const start = performance.now();
+  const step = time => {
+    const t = Math.min(1, (time - start) / 260), part = from + (to - from) * (1 - (1 - t) ** 3);
+    placeNow(t < 1 ? Math.max(part, .001) : to || .001);
+    if (t < 1) requestAnimationFrame(step); else done();
+  };
+  requestAnimationFrame(step);
+}
+
 // In the full player: up shows the lyrics, down goes back to the cover and then closes it; sideways changes the song
 const gestures = () => saved('gestures', true);
 let swipe = null;
@@ -527,24 +562,27 @@ function swipeMove(x, y) {
     // Lyrics scroll themselves. They are left by swiping down only from their top, or while they follow the song.
     if (swipe.lyrics && (swipe.way === 'up' || swipe.way === 'down' && $('lyrics').scrollTop > 0 && Date.now() - scrolledAt < 4000)) { swipe = null; return false; }
   }
-  if (swipe.way === 'down' && !lyricsOn) { $('now').classList.add('dragging'); $('now').style.transform = `translateY(${Math.max(0, dy)}px)`; $('now').style.filter = `blur(${Math.max(0, dy) / 30}px)`; }
+  if (swipe.way === 'down' && !lyricsOn) { $('now').classList.add('dragging'); placeNow(Math.min(1, Math.max(0, dy) / nowTravel())); }
   return true;
 }
 function swipeEnd(x, y) {
   const s = swipe; swipe = null;
-  $('now').classList.remove('dragging'); $('now').style.transform = $('now').style.filter = '';
-  if (!s?.way) return;
+  const part = nowPart;
+  $('now').classList.remove('dragging');
+  if (!s?.way) return placeNow(0);
   const dx = x - s.x, dy = y - s.y, far = s.way === 'side' ? Math.abs(dx) : Math.abs(dy), quick = performance.now() - s.at < 300;
+  const closes = s.way === 'down' && !lyricsOn && dy > 0 && far >= (quick ? 40 : 90);
+  if (part) glideNow(part, closes ? 1 : 0, () => { if (closes) { $('now').style.transition = 'none'; openNow(false); drawLyrics(); } placeNow(0); if (closes) requestAnimationFrame(() => $('now').style.transition = ''); });
   if (far < (quick ? 40 : 90)) return;
   if (s.way === 'side') { if (!s.lyrics) start(dx < 0 ? after() : before()); }
   else if (s.way === 'up') { if (!lyricsOn) setLyrics(true); }
-  else if (dy > 0) { if (lyricsOn) setLyrics(false); else { openNow(false); drawLyrics(); } }
+  else if (dy > 0) { if (lyricsOn) setLyrics(false); else if (!part) { openNow(false); drawLyrics(); } }
   buzz();
 }
 $('now').addEventListener('touchstart', e => { const t = e.touches[0]; if (e.touches.length === 1) swipeStart(e.target, t.clientX, t.clientY); else swipe = null; }, { passive:true });
 $('now').addEventListener('touchmove', e => { const t = e.touches[0]; if (swipeMove(t.clientX, t.clientY)) e.preventDefault(); }, { passive:false });
 $('now').addEventListener('touchend', e => { const t = e.changedTouches[0]; swipeEnd(t.clientX, t.clientY); });
-$('now').addEventListener('touchcancel', () => { swipe = null; $('now').classList.remove('dragging'); $('now').style.transform = $('now').style.filter = ''; });
+$('now').addEventListener('touchcancel', () => { swipe = null; $('now').classList.remove('dragging'); placeNow(0); });
 $('now').addEventListener('pointerdown', e => {
   if (e.pointerType !== 'mouse' || e.button) return;
   swipeStart(e.target, e.clientX, e.clientY);
@@ -778,7 +816,7 @@ function followBeat(time) {
         if (touch > .25 && gap >= 110 && touch > lastTouch * .5 ** (gap / 180) * 1.1) { buzzed = time; lastTouch = touch; navigator.vibrate(Math.round(10 + saved('hapticsStrength', 75) * .65 * touch * touch)); }
       }
     }
-    strength = Math.max(hit, strength * fade); if (strength < .02) strength = 0;
+    strength = Math.max(hit ** (2 ** ((50 - $('beatFeel').value) / 25)), strength * fade); if (strength < .02) strength = 0;
     if (!$('beatOn').checked) strength = 0;
     $('glow').style.opacity = $('now').classList.contains('open') && $('beatFull').checked ? strength * $('beatBright').value : 0; const mini = $('beatMini').checked ? strength * Math.min(1, $('beatBright').value * 1.35) : 0; $('bar').style.setProperty('--beat', mini.toFixed(2)); $('miniGlow').style.opacity = mini.toFixed(2);
   }
@@ -788,6 +826,10 @@ function startBeat() { if (!beating) beating = requestAnimationFrame(followBeat)
 $('beatOn').checked = saved('beat', true); $('beatMore').hidden = !$('beatOn').checked;
 for (const id of ['beatFull', 'beatMini']) { $(id).checked = saved(id, true); $(id).onchange = () => localStorage.setItem(id, $(id).checked); }
 $('beatBright').value = localStorage.getItem('beatBright') || '.75'; $('beatBright').onchange = () => localStorage.setItem('beatBright', $('beatBright').value);
+// Sensitivity: further right lights up for softer beats. The light takes the song picture's colours or the chosen colour.
+$('beatFeel').value = saved('beatFeel', 50); $('beatFeel').oninput = () => localStorage.setItem('beatFeel', $('beatFeel').value);
+const lightColour = () => document.documentElement.classList.toggle('art-light', $('beatColour').value === 'art');
+$('beatColour').value = localStorage.getItem('beatColour') || 'art'; $('beatColour').onchange = () => { localStorage.setItem('beatColour', $('beatColour').value); lightColour(); }; lightColour();
 $('beatOn').onchange = () => { localStorage.setItem('beat', $('beatOn').checked); $('beatMore').hidden = !$('beatOn').checked; startBeat(); };
 audio.addEventListener('playing', () => { if ($('beatOn').checked || canBuzz) listen(); startBeat(); });
 document.addEventListener('visibilitychange', startBeat);
