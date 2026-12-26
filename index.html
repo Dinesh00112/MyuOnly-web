@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>μOnly</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='24 26 60 60'><defs><linearGradient id='g' x2='1' y2='1'><stop stop-color='%2314A08F'/><stop offset='1' stop-color='%23075A52'/></linearGradient></defs><rect width='108' height='108' fill='url(%23g)'/><path fill='%23fff' d='M30.5,36.5a2.5,2.5 0,0 1,5 0v39a2.5,2.5 0,0 1,-5 0zM37.5,38.5a2.5,2.5 0,0 1,5 0v11a2.5,2.5 0,0 1,-5 0zM44.5,45.5a2.5,2.5 0,0 1,5 0v11a2.5,2.5 0,0 1,-5 0zM51.5,52.5a2.5,2.5 0,0 1,5 0v11a2.5,2.5 0,0 1,-5 0zM58.5,45.5a2.5,2.5 0,0 1,5 0v11a2.5,2.5 0,0 1,-5 0zM65.5,38.5a2.5,2.5 0,0 1,5 0v11a2.5,2.5 0,0 1,-5 0zM72.5,36.5a2.5,2.5 0,0 1,5 0v31a2.5,2.5 0,0 1,-5 0z'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='22 22 64 64'><defs><linearGradient id='g' x2='1' y2='1'><stop stop-color='%2314A08F'/><stop offset='1' stop-color='%23075A52'/></linearGradient></defs><rect width='108' height='108' fill='url(%23g)'/><path fill='none' stroke='%23fff' stroke-width='9' stroke-linecap='round' stroke-linejoin='round' d='M40,29V79M40,52C40,60 44,65 51,65C58,65 62,60 62,52M62,29V55C62,62 65,65 70,62'/></svg>">
 <script>
 const systemDark = matchMedia('(prefers-color-scheme:dark)');
 function applyTheme() { document.documentElement.dataset.theme = localStorage.getItem('theme') || (systemDark.matches ? 'dark' : 'light'); }
@@ -199,11 +199,9 @@ li.moving .drag { cursor:grabbing; }
 #splash { position:fixed; inset:0; z-index:20; display:grid; place-content:center; justify-items:center; color:#fff; background:linear-gradient(135deg,#14a08f,#075a52); font-size:1.7rem; font-weight:700; letter-spacing:.04em; transition:opacity .35s .1s, visibility 0s .45s; }
 [data-theme=dark] #splash { background:linear-gradient(135deg,#17403b,#11181b); }
 #splash svg { width:260px; height:260px; margin-bottom:-56px; transition:transform .45s cubic-bezier(.3,0,.8,.15); }
-#splash rect { animation:wave1 1.1s cubic-bezier(.3,0,.2,1) calc(var(--i) * .07s) both; } /* one wave from left to right, ending as the still letter */
 #splash span { animation:rise .6s .15s cubic-bezier(.05,.7,.1,1) backwards; }
 #splash.done { opacity:0; visibility:hidden; }
 #splash.done svg { transform:scale(5); }
-@keyframes wave1 { 0% { y:var(--c); height:5px; } 38% { y:var(--up); height:var(--long); } 68% { y:var(--down); height:var(--short); } }
 #toast { z-index:9; position:fixed; bottom:120px; left:50%; transform:translateX(-50%); background:var(--text); color:var(--bg); padding:10px 18px; border-radius:20px; }
 img { object-fit:cover; background:var(--line); flex:none; aspect-ratio:1; }
 .song img { width:52px; border-radius:8px; }
@@ -249,7 +247,28 @@ svg { width:22px; height:22px; fill:currentColor; display:block; }
 </head>
 <body>
 <div id="ambient"></div>
-<div id="splash" aria-hidden="true"><svg viewBox="0 0 108 108" fill="#fff"><rect x="30.5" y="34" width="5" height="44" rx="2.5" style="--i:0;--c:53.5px;--up:26.3px;--long:59.4px;--down:42.8px;--short:26.4px"/><rect x="37.5" y="36" width="5" height="16" rx="2.5" style="--i:1;--c:41.5px;--up:33.2px;--long:21.6px;--down:39.2px;--short:9.6px"/><rect x="44.5" y="43" width="5" height="16" rx="2.5" style="--i:2;--c:48.5px;--up:40.2px;--long:21.6px;--down:46.2px;--short:9.6px"/><rect x="51.5" y="50" width="5" height="16" rx="2.5" style="--i:3;--c:55.5px;--up:47.2px;--long:21.6px;--down:53.2px;--short:9.6px"/><rect x="58.5" y="43" width="5" height="16" rx="2.5" style="--i:4;--c:48.5px;--up:40.2px;--long:21.6px;--down:46.2px;--short:9.6px"/><rect x="65.5" y="36" width="5" height="16" rx="2.5" style="--i:5;--c:41.5px;--up:33.2px;--long:21.6px;--down:39.2px;--short:9.6px"/><rect x="72.5" y="34" width="5" height="36" rx="2.5" style="--i:6;--c:49.5px;--up:27.7px;--long:48.6px;--down:41.2px;--short:21.6px"/></svg><span>μOnly</span></div>
+<div id="splash" aria-hidden="true"><svg viewBox="0 0 108 108" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path/><path/><path/><path/><path/><path/><path/></svg><span>μOnly</span></div>
+<script>
+// The opening animation: one wave runs through seven sound bars, they read as an M, and then turn into the letter mu.
+(() => {
+  const bars = [[33,34,78],[40,36,52],[47,43,59],[54,50,66],[61,43,59],[68,36,52],[75,34,70]], pieces = [[40,29,40.0,36.67,40.0,44.33,40,52],[40,52,40.0,61.0,40.0,70.0,40,79],[40,52,40,60,44,65,51,65],[51,65,58,65,62,60,62,52],[62,29,62.0,36.67,62.0,44.33,62,52],[62,52,62.0,53.0,62.0,54.0,62,55],[62,55,62,62,65,65,70,62]];
+  const paths = document.querySelectorAll('#splash path'), ease = t => t < .5 ? 4 * t * t * t : 1 - (2 - 2 * t) ** 3 / 2;
+  const clamp = t => Math.min(1, Math.max(0, t)), mix = (a, b, t) => a + (b - a) * t;
+  function draw(s) {
+    bars.forEach(([x, top, bottom], i) => {
+      const rest = bottom - top, t = clamp((s - i * .07) / 1.1), m = ease(clamp((s - 1.5 - i * .02) / .55));
+      const tall = t < .38 ? mix(5, rest * 1.35, ease(t / .38)) : t < .68 ? mix(rest * 1.35, rest * .6, ease((t - .38) / .3)) : mix(rest * .6, rest, ease((t - .68) / .32));
+      const from = (top + bottom) / 2 - (tall - 5) / 2, length = Math.max(.01, tall - 5);
+      const p = pieces[i].map((v, k) => mix(k % 2 ? from + length * (k >> 1) / 3 : x, v, m));
+      paths[i].setAttribute('d', `M${p[0]},${p[1]}C${p.slice(2)}`);
+      paths[i].setAttribute('stroke-width', mix(5, 9, m));
+    });
+  }
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return draw(9);
+  let began; draw(0);
+  requestAnimationFrame(function step(now) { began ??= now; const s = (now - began) / 1000; draw(s); if (s < 2.2) requestAnimationFrame(step); });
+})();
+</script>
 <div id="getApp" role="dialog" aria-labelledby="getAppTitle" hidden><div class="box">
   <strong id="getAppTitle">Install the μOnly app</strong><p id="getAppWords" class="note"></p>
   <div class="acts"><a id="getAppLink" href="/app.apk" download>Install the app</a><button id="getAppLater">Not now</button></div>
@@ -848,6 +867,23 @@ audio.addEventListener('playing', () => { if ($('beatOn').checked || canBuzz) li
 document.addEventListener('visibilitychange', startBeat);
 $('similar').checked = saved('similar', true);
 $('similar').onchange = () => { localStorage.setItem('similar', $('similar').checked); keepGoing(); };
+// The languages a song seems to be in: named in its title or album, or else those its singers are listed under. Often unknown.
+function languagesOf(song) {
+  const all = Object.keys(NAMES), tag = `${song.title} ${song.album || ''}`.match(new RegExp(`[(\\[][^)\\]]*\\b(${all.join('|')})\\b`, 'i'));
+  if (tag) return all.filter(l => l.toLowerCase() === tag[1].toLowerCase());
+  const who = singers(song).map(name => name.toLowerCase());
+  return all.filter(l => NAMES[l].artists.some(name => who.includes(name.toLowerCase())));
+}
+// Leaves out suggestions that look like another language than the song they follow. When that song does not tell, most of the suggestions do.
+function sameLanguage(found, song) {
+  let [language, other] = languagesOf(song);
+  if (!language || other) {
+    const votes = {}; for (const one of found) { const [first, second] = languagesOf(one); if (first && !second) votes[first] = (votes[first] || 0) + 1; }
+    const [top, next] = Object.entries(votes).sort((a, b) => b[1] - a[1]);
+    language = top && top[1] > 1 && top[1] > (next?.[1] || 0) ? top[0] : null;
+  }
+  return language ? found.filter(one => { const its = languagesOf(one); return !its.length || its.includes(language); }) : found;
+}
 async function keepGoing() {
   const song = loaded;
   if (!song || finding || !wantPlay || repeat !== 'off' || list.length - current > 2 || !$('similar').checked) return;
@@ -856,7 +892,7 @@ async function keepGoing() {
     finding = true;
     const found = await get('/api/similar/' + song.id).catch(() => []);
     finding = false; const mood = moodOf(song.id); if (mood) for (const one of found) if (!moods.has(one.id)) moods.set(one.id, mood);
-    waiting = taste().rank(found); suggested.add(song.id);
+    waiting = sameLanguage(found, song); suggested.add(song.id); // YouTube's order: ranking by taste brought in favourite singers of other languages
     if (loaded !== song) return;
   }
   const known = [...list, ...saved('recent', [])], ids = new Set(known.map(s => s.id)), titles = new Set(known.map(s => plainTitle(s.title))), next = [];
@@ -1459,7 +1495,7 @@ $('more').onclick = () => { const song = list[current]; if (song) openMenu($('mo
 $('quality').value = quality(); $('quality').onchange = () => setQuality($('quality').value);
 get('/api/downloads').then(keepDownloads).catch(() => {});
 draw(); button(); drawModes(); drawTimer(); if (localStorage.getItem('choices')) drawHome(); else openSetup();
-setTimeout(() => $('splash').classList.add('done'), matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 1600);
+setTimeout(() => $('splash').classList.add('done'), matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 2300);
 // In Settings, a list of choices shows as buttons side by side. The hidden list still holds the value.
 const SHORT = { 'Low, uses the least data':'Low' };
 for (const select of document.querySelectorAll('#settings select')) {
