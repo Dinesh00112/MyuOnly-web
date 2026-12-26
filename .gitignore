@@ -1,0 +1,7 @@
+.venv/
+songs/
+.songs-cache.json
+.devices.json
+.server.log
+__pycache__/
+*.apk
