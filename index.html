@@ -77,10 +77,10 @@ button:active { transform:scale(.97); }
 #now > :not(#backdrop, #glow) { position:relative; }
 #glow { position:absolute; inset:-100px; background-size:cover; background-position:center; filter:blur(60px) brightness(1.7) saturate(1.7); -webkit-mask-image:radial-gradient(closest-side,#000 20%,transparent); mask-image:radial-gradient(closest-side,#000 20%,transparent); opacity:0; will-change:opacity; pointer-events:none; }
 .bar { position:relative; flex:1; min-width:0; height:22px; display:flex; align-items:center; --at:0; }
-.bar::before { content:""; position:absolute; left:calc(7px + (100% - 14px) * var(--at)); right:0; height:4px; border-radius:2px; background:var(--dim); opacity:.4; }
+.bar::before { content:""; position:absolute; left:min(100%, calc(19px + (100% - 14px) * var(--at))); right:0; height:4px; border-radius:2px; background:var(--dim); opacity:.4; }
 #wave { position:absolute; left:0; width:calc(7px + (100% - 14px) * var(--at)); height:14px; background:linear-gradient(var(--accent),var(--accent)) center/100% 4px no-repeat; pointer-events:none; }
-.playing-song #wave { background:var(--accent); -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14' viewBox='0 0 28 14'%3E%3Cpath d='M-14 7C-8.900 0-5.100 0 0 7S8.900 14 14 7S22.900 0 28 7S36.900 14 42 7' fill='none' stroke='black' stroke-width='3.500'/%3E%3C/svg%3E") 0 0/28px 14px repeat-x; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14' viewBox='0 0 28 14'%3E%3Cpath d='M-14 7C-8.900 0-5.100 0 0 7S8.900 14 14 7S22.900 0 28 7S36.900 14 42 7' fill='none' stroke='black' stroke-width='3.500'/%3E%3C/svg%3E") 0 0/28px 14px repeat-x; animation:wave 2.4s steps(34) infinite; }
-@keyframes wave { to { -webkit-mask-position:28px 0; mask-position:28px 0; } }
+.playing-song #wave { background:var(--accent); -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='14' viewBox='0 0 30 14'%3E%3Cpath d='M-15 7C-9.540 3.500-5.460 3.500 0 7S9.540 10.500 15 7S24.540 3.500 30 7S39.540 10.500 45 7' fill='none' stroke='black' stroke-width='4'/%3E%3C/svg%3E") 0 0/30px 14px repeat-x; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='14' viewBox='0 0 30 14'%3E%3Cpath d='M-15 7C-9.540 3.500-5.460 3.500 0 7S9.540 10.500 15 7S24.540 3.500 30 7S39.540 10.500 45 7' fill='none' stroke='black' stroke-width='4'/%3E%3C/svg%3E") 0 0/30px 14px repeat-x; animation:wave 2.4s steps(34) infinite; }
+@keyframes wave { to { -webkit-mask-position:-30px 0; mask-position:-30px 0; } }
 #seek { appearance:none; -webkit-appearance:none; position:relative; width:100%; height:22px; margin:0; background:none; cursor:pointer; }
 #seek::-webkit-slider-runnable-track { background:none; } #seek::-moz-range-track { background:none; }
 #seek::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:var(--accent); } #seek::-moz-range-thumb { width:14px; height:14px; border:0; border-radius:50%; background:var(--accent); }
@@ -100,26 +100,32 @@ button:active { transform:scale(.97); }
 .mode { border-radius:20px; padding:10px; opacity:.75; } .mode[aria-pressed=true] { opacity:1; color:var(--accent); background:color-mix(in srgb,var(--accent) 18%,transparent); } #timer { display:flex; align-items:center; gap:6px; white-space:nowrap; font-size:.85rem; }
 .tools { justify-self:end; display:flex; align-items:center; gap:14px; }
 #openNow { display:flex; gap:14px; align-items:center; min-width:0; text-align:left; padding:6px; margin:-6px; border-radius:12px; }
-@media (max-width:640px) { #settings { right:16px; } #now.words { grid-template-columns:minmax(0,1fr); } #now.words #big { display:none; } #now { padding-bottom:230px; } }
+@media (max-width:640px) { #now.words { grid-template-columns:minmax(0,1fr); } #now.words #big { display:none; } #now { padding-bottom:230px; } }
 @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
 #backdrop { transition:background-image .8s; } :root[data-theme=dark] #now { color:#fff; background:#14201e; } :root[data-theme=dark] #backdrop { filter:blur(60px) brightness(.5) saturate(1.3); } :root[data-theme=light] #glow { filter:blur(60px) brightness(1.5) saturate(1.2); }
 :root[data-theme=light] body:has(#now.open) footer { background:#fff6; }
 :root[data-theme=dark] body:has(#now.open) footer { --bg:#14201e; --line:#ffffff33; --text:#fff; --dim:#c6d1d0; --accent:#fff; --on:#14201e; color:var(--text); background:#0004; }
 #gear { border-radius:50%; padding:10px; }
 .head > .acts { align-items:center; }
-#settings { position:fixed; inset:128px 384px auto auto; margin:0; width:320px; max-height:calc(100dvh - 140px); overflow:auto; padding:12px; color:var(--text); background:var(--bg); border:1px solid var(--line); border-radius:20px; box-shadow:0 12px 32px #0004; }
+#settings { position:fixed; inset:12px 12px 12px auto; margin:0; width:min(420px,calc(100vw - 24px)); height:auto; max-height:none; overflow:auto; padding:0 20px 24px; color:var(--text); background:var(--bg); border:1px solid var(--line); border-radius:24px; box-shadow:0 12px 40px #0006; }
 #settings:popover-open { animation:pop .2s cubic-bezier(.05,.7,.1,1); }
-#settings h2 { margin:6px 12px 8px; }
-#settings .themes { display:flex; gap:6px; padding:4px 12px 8px; }
-#settings .themes button { width:auto; white-space:nowrap; padding:8px 12px; border-radius:20px; background:var(--panel); }
+#settings .settingsTop { position:sticky; top:0; z-index:1; display:flex; justify-content:space-between; align-items:center; padding:16px 0 8px; margin:0; background:var(--bg); border:0; backdrop-filter:none; }
+#settings h2 { margin:0; font-size:1.4rem; } #settings .settingsTop button { width:auto; color:var(--accent); font-weight:600; padding:8px 12px; }
+#settings section { border-top:1px solid var(--line); padding:18px 0 14px; }
+#settings h3 { margin:0 0 6px; font-size:.78rem; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); }
+#settings .themes { display:flex; flex-wrap:wrap; gap:8px; padding:10px 0; }
+#settings .themes button { width:auto; white-space:nowrap; padding:9px 16px; border-radius:20px; background:var(--panel); }
 #settings .themes button[aria-pressed=true] { background:var(--accent); color:var(--on); }
-#settings label { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:12px; border-radius:12px; cursor:pointer; }
-#settings label:hover { background:var(--panel); }
-#settings input { appearance:none; flex:none; width:52px; height:32px; margin:0; border:2px solid var(--dim); border-radius:16px; background:var(--panel); cursor:pointer; position:relative; transition:background-color .2s; }
-#settings input::after { content:""; position:absolute; top:6px; left:6px; width:16px; height:16px; border-radius:50%; background:var(--dim); transition:transform .25s cubic-bezier(.05,.7,.1,1); }
-#settings input:checked { background:var(--accent); border-color:var(--accent); }
-#settings input:checked::after { background:var(--on); transform:translateX(20px) scale(1.5); }
-#settings button { display:block; width:100%; text-align:left; padding:12px; }
+#settings label { display:flex; justify-content:space-between; align-items:center; gap:16px; min-height:52px; padding:8px 0; line-height:1.35; cursor:pointer; }
+#settings label:has(.segments) { flex-direction:column; align-items:stretch; gap:10px; }
+#settings input[type=checkbox] { appearance:none; flex:none; width:52px; height:32px; margin:0; border:2px solid var(--dim); border-radius:16px; background:var(--panel); cursor:pointer; position:relative; transition:background-color .2s; }
+#settings input[type=checkbox]::after { content:""; position:absolute; top:6px; left:6px; width:16px; height:16px; border-radius:50%; background:var(--dim); transition:transform .25s cubic-bezier(.05,.7,.1,1); }
+#settings input[type=checkbox]:checked { background:var(--accent); border-color:var(--accent); }
+#settings input[type=checkbox]:checked::after { background:var(--on); transform:translateX(20px) scale(1.5); }
+#settings section > button { display:block; width:100%; text-align:left; padding:14px 0; }
+.segments { display:flex; gap:4px; padding:4px; border-radius:24px; background:var(--panel); }
+#settings .segments button { flex:1; width:auto; text-align:center; padding:9px 4px; border-radius:20px; }
+#settings .segments button[aria-pressed=true] { background:var(--accent); color:var(--on); font-weight:600; }
 footer > :not(#miniGlow) { position:relative; }
 #miniGlow { position:absolute; inset:0; pointer-events:none; opacity:0; background:radial-gradient(60% 130% at var(--x,50%) 100%, color-mix(in srgb,var(--accent) 75%,transparent), color-mix(in srgb,var(--accent) 30%,transparent) 45%, color-mix(in srgb,var(--accent) 10%,transparent)); }
 #more { border-radius:50%; }
@@ -136,7 +142,13 @@ footer > :not(#miniGlow) { position:relative; }
 :root[data-accent=pink] { --accent:#B8256B; --on:#FFFFFF; } :root[data-theme=dark][data-accent=pink] { --accent:#FF8FC0; --on:#3D0A22; }
 :root[data-accent=orange] { --accent:#A84900; --on:#FFFFFF; } :root[data-theme=dark][data-accent=orange] { --accent:#FFB067; --on:#331600; }
 :root[data-accent=red] { --accent:#C0352B; --on:#FFFFFF; } :root[data-theme=dark][data-accent=red] { --accent:#FF8A80; --on:#3B0705; }
-.swatches { display:flex; gap:8px; padding:4px 12px 8px; } #settings .swatches button { width:32px; height:32px; padding:0; border-radius:50%; background:var(--dot); } #settings .swatches button[aria-pressed=true] { outline:3px solid var(--text); outline-offset:2px; }
+.swatches { display:flex; flex-wrap:wrap; gap:8px; padding:12px 2px; } #settings .swatches button { width:34px; height:34px; padding:0; border-radius:50%; background:var(--dot); }
+#settings .swatches button[aria-pressed=true], #settings .swatches .custom.on { outline:3px solid var(--text); outline-offset:2px; }
+#settings .swatches .custom { position:relative; width:34px; height:34px; min-height:0; padding:0; border-radius:50%; background:conic-gradient(#f44,#fc3,#4d6,#3cf,#66f,#e4c,#f44); }
+.custom input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+#menu .title { padding:8px 12px 6px; color:var(--dim); font-size:.85rem; }
+#menu .words { display:flex; flex-direction:column; flex:1; min-width:0; } #menu small { color:var(--dim); font-size:.8rem; }
+#menu button[aria-checked=true] { background:color-mix(in srgb,var(--accent) 16%,transparent); border-radius:10px; } #menu button[aria-checked=true] svg { color:var(--accent); }
 :root.plain :is(#ambient, #backdrop) { display:none; }
 .seeAll { position:relative; top:3px; display:flex; align-items:center; gap:2px; border-radius:20px; padding:8px 8px 8px 14px; color:var(--accent); white-space:nowrap; } .seeAll[hidden] { display:none; }
 #libraryButton { flex:none; margin-left:auto; }
@@ -153,7 +165,7 @@ footer > :not(#miniGlow) { position:relative; }
 #setupNext { padding:12px 32px; border-radius:24px; background:var(--accent); color:var(--on); font-weight:600; }
 #libraryButton[aria-pressed=true] { color:var(--accent); }
 #librarySongs li { display:flex; align-items:center; border-radius:10px; }
-#settings select { background:var(--bg); color:inherit; border:1px solid var(--line); border-radius:10px; padding:8px 12px; font:inherit; }
+#settings select { display:none; }
 #moodBoard { max-width:760px; margin-inline:auto; } .moodCard { background:var(--panel); border-radius:20px; padding:18px 22px; margin:12px 0; } .moodCard h2 { margin:0 0 4px; } .moodCard p { margin:4px 0; } .moodCard h2.big { font-size:2rem; }
 .moodCard .go { margin-top:12px; padding:10px 22px; border-radius:22px; background:var(--accent); color:var(--on); font-weight:600; }
 .moodBar { display:grid; grid-template-columns:92px 1fr 44px; gap:10px; align-items:center; margin-top:10px; } .moodBar i, .moodBar b { display:block; height:10px; border-radius:5px; } .moodBar i { background:var(--line); } .moodBar .note { text-align:right; }
@@ -215,11 +227,11 @@ input[type=range] { accent-color:var(--accent); }
 .bad { color:var(--bad) !important; }
 svg { width:22px; height:22px; fill:currentColor; display:block; }
 /* Tablets and opened foldables, then large screens */
-@media (min-width:861px) and (max-width:1180px) { main { grid-template-columns:minmax(0,1fr) 300px; } #settings { right:324px; } }
-@media (min-width:641px) and (max-width:860px) { main { grid-template-columns:minmax(0,1fr) 260px; } #settings { right:284px; } footer { grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto; gap:14px; padding-inline:14px; } #vol { display:none; } #now { padding-bottom:110px; } }
+@media (min-width:861px) and (max-width:1180px) { main { grid-template-columns:minmax(0,1fr) 300px; } }
+@media (min-width:641px) and (max-width:860px) { main { grid-template-columns:minmax(0,1fr) 260px; } footer { grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto; gap:14px; padding-inline:14px; } #vol { display:none; } #now { padding-bottom:110px; } }
 @media (min-width:1700px) {
   body { font-size:18px; }
-  main { grid-template-columns:minmax(0,1fr) 460px; } #settings { right:484px; width:380px; }
+  main { grid-template-columns:minmax(0,1fr) 460px; }
   main > section:first-child > div { max-width:1700px; margin-inline:auto; }
   #big { width:min(100%,60vh); }
 }
@@ -249,24 +261,32 @@ svg { width:22px; height:22px; fill:currentColor; display:block; }
   <button id="libraryButton" aria-pressed="false">Library</button>
 </header>
 <div id="settings" popover role="dialog" aria-label="Settings">
-  <h2>Settings</h2>
+  <header class="settingsTop"><h2>Settings</h2><button popovertarget="settings" popovertargetaction="hide" aria-label="Close settings">Done</button></header>
+  <section><h3>Appearance</h3>
   <div class="themes" role="group" aria-label="Theme"><button data-mode="">System default</button><button data-mode="light">Light</button><button data-mode="dark">Dark</button></div>
-  <div class="swatches" role="group" aria-label="Colour"><button data-accent="teal" style="--dot:#3CCFBD" aria-label="Teal" title="Teal"></button><button data-accent="blue" style="--dot:#7FB8FF" aria-label="Blue" title="Blue"></button><button data-accent="purple" style="--dot:#BBA2FF" aria-label="Purple" title="Purple"></button><button data-accent="pink" style="--dot:#FF8FC0" aria-label="Pink" title="Pink"></button><button data-accent="orange" style="--dot:#FFB067" aria-label="Orange" title="Orange"></button><button data-accent="red" style="--dot:#FF8A80" aria-label="Red" title="Red"></button></div>
+  <div class="swatches" role="group" aria-label="Colour"><button data-accent="teal" style="--dot:#3CCFBD" aria-label="Teal" title="Teal"></button><button data-accent="blue" style="--dot:#7FB8FF" aria-label="Blue" title="Blue"></button><button data-accent="purple" style="--dot:#BBA2FF" aria-label="Purple" title="Purple"></button><button data-accent="pink" style="--dot:#FF8FC0" aria-label="Pink" title="Pink"></button><button data-accent="orange" style="--dot:#FFB067" aria-label="Orange" title="Orange"></button><button data-accent="red" style="--dot:#FF8A80" aria-label="Red" title="Red"></button><label class="custom" title="Your own colour"><input type="color" id="colourPick" aria-label="Pick your own colour" value="#3ccfbd"></label></div>
   <label>Colourful background <input type="checkbox" role="switch" id="ambientOn"></label>
+  </section>
+  <section><h3>Beat glow</h3>
   <label>Glow with the beat <input type="checkbox" role="switch" id="beatOn"></label>
   <div id="beatMore"><label>Glow brightness <select id="beatBright"><option value=".4">Soft</option><option value=".75">Normal</option><option value="1">Bright</option></select></label>
   <label>Glow in the full player <input type="checkbox" role="switch" id="beatFull"></label>
   <label>Shine in the player bar <input type="checkbox" role="switch" id="beatMini"></label></div>
+  </section>
+  <section><h3>Playing</h3>
   <label>Swipe up for lyrics, down to go back <input type="checkbox" role="switch" id="gestures"></label>
-  <label>Sound quality <select id="quality"><option value="auto">Automatic</option><option value="low">Low, uses the least data</option><option value="medium">Medium</option><option value="high">High</option></select></label>
-  <div id="haptics" hidden><label>Haptics <input type="checkbox" role="switch" id="hapticsOn"></label>
-  <label>Vibrate with the music <input type="checkbox" role="switch" id="hapticsMusic"></label>
-  <label>Vibration strength <select id="hapticsStrength"><option value="25">Light</option><option value="45">Medium</option><option value="75">Strong</option><option value="110">Maximum</option></select></label></div>
   <label>Keep playing similar songs <input type="checkbox" role="switch" id="similar"></label>
+  <label>Sound quality <select id="quality"><option value="auto">Automatic</option><option value="low">Low, uses the least data</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+  </section>
+  <section id="haptics" hidden><h3>Haptics</h3><label>Haptics <input type="checkbox" role="switch" id="hapticsOn"></label>
+  <label>Vibrate with the music <input type="checkbox" role="switch" id="hapticsMusic"></label>
+  <label>Vibration strength <select id="hapticsStrength"><option value="25">Light</option><option value="45">Medium</option><option value="75">Strong</option><option value="110">Maximum</option></select></label></section>
+  <section><h3>Your music and data</h3>
   <button id="changeChoices">Change my languages, artists and actors</button>
   <button id="saveBackup">Save a backup file</button>
   <button id="restoreBackup">Restore from a backup file</button>
   <input type="file" id="backupFile" accept=".json,application/json" hidden>
+  </section>
 </div>
 <main>
   <section aria-label="Songs">
@@ -384,13 +404,26 @@ function icon(name) {
   svg.setAttribute('viewBox', '0 0 24 24'); path.setAttribute('d', ICONS[name]); svg.append(path); return svg;
 }
 // The person's colour, and whether the cover's colours show behind the page
+const luminance = rgb => rgb.map(v => v / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+// The person's own colour, made darker on a light page or lighter on a dark one until it can be read
+function readable(hex, dark) {
+  let rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  for (let step = 0; step < 40 && (dark ? luminance(rgb) < .3 : luminance(rgb) > .18); step++) rgb = rgb.map(v => v + ((dark ? 255 : 0) - v) * .08);
+  return `rgb(${rgb.map(Math.round)})`;
+}
 function drawLooks() {
-  const colour = localStorage.getItem('accent') || 'teal', ambient = localStorage.getItem('ambient') !== 'off';
-  document.documentElement.dataset.accent = colour; document.documentElement.classList.toggle('plain', !ambient); $('ambientOn').checked = ambient;
+  const root = document.documentElement, colour = localStorage.getItem('accent') || 'teal', ambient = localStorage.getItem('ambient') !== 'off', own = localStorage.getItem('ownColour') || '#3ccfbd';
+  root.dataset.accent = colour; root.classList.toggle('plain', !ambient); $('ambientOn').checked = ambient; $('colourPick').value = own;
+  const dark = root.dataset.theme === 'dark';
+  if (colour === 'custom') { root.style.setProperty('--accent', readable(own, dark)); root.style.setProperty('--on', dark ? '#0b1416' : '#fff'); }
+  else { root.style.removeProperty('--accent'); root.style.removeProperty('--on'); }
   for (const one of document.querySelectorAll('.swatches button')) one.setAttribute('aria-pressed', one.dataset.accent === colour);
+  $('colourPick').parentElement.classList.toggle('on', colour === 'custom');
 }
 for (const one of document.querySelectorAll('.swatches button')) one.onclick = () => { localStorage.setItem('accent', one.dataset.accent); drawLooks(); };
+$('colourPick').oninput = () => { localStorage.setItem('ownColour', $('colourPick').value); localStorage.setItem('accent', 'custom'); drawLooks(); };
 $('ambientOn').onchange = () => { localStorage.setItem('ambient', $('ambientOn').checked ? 'on' : 'off'); drawLooks(); };
+new MutationObserver(drawLooks).observe(document.documentElement, { attributeFilter:['data-theme'] });
 drawLooks();
 // Settings: the new theme spreads over the old one from the switch
 const themeButtons = [...document.querySelectorAll('.themes button')];
@@ -557,6 +590,7 @@ function like(song) {
 function drawLike() { const song = list[current]; $('like').disabled = !song; $('like').setAttribute('aria-pressed', !!song && saved('liked', []).some(s => s.id === song.id)); }
 $('like').onclick = () => { if (list[current]) like(list[current]); };
 const QUALITIES = { auto:'Automatic', low:'Low', medium:'Medium', high:'High' };
+const QUALITY_HINTS = { auto:'Follows your internet speed', low:'Least data, starts fastest', medium:'Balanced', high:'Best sound, most data' };
 let downloads = [];
 const keepDownloads = all => { downloads = all; if (!$('libraryPage').hidden) drawLibrary(); };
 async function change(url, song) {
@@ -584,26 +618,30 @@ function openMenu(button, song, from = {}) {
   const held = downloads.some(s => s.id === song.id);
   options.push(held ? ['remove', 'Remove download', () => removeDownload(song)] : ['download', 'Download', () => download(song)]);
   if (from.player) options.unshift(
-    ['quality', `Sound quality: ${QUALITIES[quality()]}`, () => showMenu(button, Object.entries(QUALITIES).map(([key, words]) => [key === quality() ? 'check' : 'quality', words, () => setQuality(key)]))],
+    ['quality', `Sound quality: ${QUALITIES[quality()]}`, () => showMenu(button, Object.entries(QUALITIES).map(([key, words]) => [key === quality() ? 'check' : 'quality', words, () => setQuality(key), QUALITY_HINTS[key]]), 'Sound quality', Object.keys(QUALITIES).indexOf(quality()))],
     ['lyrics', lyricsOn && isOpen() ? 'Hide lyrics' : 'Show lyrics', () => setLyrics(!(lyricsOn && isOpen()))]);
   showMenu(button, options);
 }
-function showMenu(button, options) {
+function showMenu(button, options, title, chosen) {
   const menu = $('menu');
-  menu.replaceChildren(...options.map(([name, words, run]) => {
-    const choice = el('button'); choice.setAttribute('role', 'menuitem');
-    choice.append(icon(name), el('span', 'name', words)); choice.onclick = () => { menu.hidePopover(); run(); };
+  menu.replaceChildren(...options.map(([name, words, run, hint], index) => {
+    const choice = el('button'); choice.setAttribute('role', title ? 'menuitemradio' : 'menuitem');
+    if (title) choice.setAttribute('aria-checked', index === chosen);
+    const text = el('span', 'name', words);
+    if (hint) { text.className = 'words'; text.append(el('small', '', hint)); }
+    choice.append(icon(name), text); choice.onclick = () => { menu.hidePopover(); run(); };
     return choice;
   }));
+  if (title) menu.prepend(el('div', 'title', title));
   menu.showPopover(); menuFor = button; button.setAttribute('aria-expanded', true);
   const at = button.getBoundingClientRect();
   menu.style.left = Math.max(8, at.right - menu.offsetWidth) + 'px';
   menu.style.top = Math.max(8, at.bottom + menu.offsetHeight + 8 > innerHeight ? at.top - menu.offsetHeight : at.bottom) + 'px';
-  menu.firstChild.focus();
+  menu.querySelector('button').focus();
 }
 $('menu').ontoggle = event => { if (event.newState === 'closed') menuFor?.removeAttribute('aria-expanded'); };
 $('menu').onkeydown = event => {
-  const step = { ArrowDown: 1, ArrowUp: -1 }[event.key], all = [...$('menu').children];
+  const step = { ArrowDown: 1, ArrowUp: -1 }[event.key], all = [...$('menu').querySelectorAll('button')];
   if (step) { event.preventDefault(); all[(all.indexOf(document.activeElement) + step + all.length) % all.length].focus(); }
 };
 // Songs the person queued come before the rest of the album or list that is playing
@@ -1359,6 +1397,15 @@ $('quality').value = quality(); $('quality').onchange = () => setQuality($('qual
 get('/api/downloads').then(keepDownloads).catch(() => {});
 draw(); button(); drawModes(); drawTimer(); if (localStorage.getItem('choices')) drawHome(); else openSetup();
 setTimeout(() => $('splash').classList.add('done'), matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 1600);
+// In Settings, a list of choices shows as buttons side by side. The hidden list still holds the value.
+const SHORT = { 'Low, uses the least data':'Low' };
+for (const select of document.querySelectorAll('#settings select')) {
+  const row = el('div', 'segments'); row.setAttribute('role', 'group');
+  const draw = () => [...row.children].forEach((one, i) => one.setAttribute('aria-pressed', select.options[i].value === select.value));
+  row.append(...[...select.options].map(option => { const one = el('button', '', SHORT[option.text] || (option.value === 'auto' ? 'Auto' : option.text)); one.type = 'button';
+    one.onclick = event => { event.preventDefault(); select.value = option.value; select.dispatchEvent(new Event('change')); draw(); }; return one; }));
+  select.after(row); $('settings').addEventListener('toggle', draw); draw();
+}
 </script>
 </body>
 </html>
