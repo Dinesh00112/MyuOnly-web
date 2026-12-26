@@ -138,6 +138,7 @@ footer > :not(#miniGlow) { position:relative; }
 #now.cover-back #big { animation:coverBack .4s cubic-bezier(.05,.7,.1,1); } @keyframes coverBack { from { opacity:0; filter:blur(22px); translate:0 -32px; } }
 #getApp { position:fixed; z-index:40; left:0; right:0; bottom:0; padding:12px; } #getApp .box { max-width:480px; margin:auto; padding:16px 18px; border-radius:20px; background:var(--panel); box-shadow:0 8px 32px #0008; }
 #getApp .acts { display:flex; gap:12px; align-items:center; } #getApp a { background:var(--accent); color:var(--on); padding:10px 18px; border-radius:24px; font-weight:700; text-decoration:none; }
+#getApp #coffee { margin:12px 0 0; } #getApp #coffee a { background:none; color:var(--accent); padding:0; }
 #getApp.blocked { top:0; display:grid; place-items:center; background:color-mix(in srgb,var(--bg) 85%,transparent); backdrop-filter:blur(16px); }
 :root[data-accent=blue] { --accent:#1565C0; --on:#FFFFFF; } :root[data-theme=dark][data-accent=blue] { --accent:#7FB8FF; --on:#061A33; }
 :root[data-accent=purple] { --accent:#6A45C9; --on:#FFFFFF; } :root[data-theme=dark][data-accent=purple] { --accent:#BBA2FF; --on:#1D0F45; }
@@ -253,6 +254,7 @@ svg { width:22px; height:22px; fill:currentColor; display:block; }
 <div id="getApp" role="dialog" aria-labelledby="getAppTitle" hidden><div class="box">
   <strong id="getAppTitle">Install the Music Player app</strong><p id="getAppWords" class="note"></p>
   <div class="acts"><a id="getAppLink" href="/app.apk" download>Install the app</a><button id="getAppLater">Not now</button></div>
+  <p id="coffee" class="note" hidden>Optional: <a id="coffeeLink" target="_blank" rel="noopener noreferrer">buy me a coffee</a> before you download. The app is free either way.</p>
 </div></div>
 <header>
   <button id="home"><img id="logo" alt="">Music Player</button>
@@ -1437,6 +1439,9 @@ async function checkPhone(refused) {
   if (blocked) { audio.pause(); wantPlay = false; button(); }
   return blocked;
 }
+// An optional gift before downloading. Put a payment page's address here to show it. Never a UPI ID that holds a phone number.
+const SUPPORT_LINK = '';
+if (SUPPORT_LINK) { $('coffeeLink').href = SUPPORT_LINK; $('coffee').hidden = false; }
 $('getAppLater').onclick = () => { laterPressed = true; $('getApp').hidden = true; };
 audio.addEventListener('playing', () => checkPhone()); audio.addEventListener('ended', () => setTimeout(checkPhone, 500));
 checkPhone();
